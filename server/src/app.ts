@@ -5,6 +5,7 @@ import pinoHttp from 'pino-http';
 import { env } from './config/env';
 import { logger } from './lib/logger';
 import { requestIdMiddleware } from './middleware/requestId';
+import { resolveTenant } from './middleware/resolveTenant';
 import { errorHandler } from './middleware/errorHandler';
 import { notFoundMiddleware } from './middleware/notFound';
 import routes from './routes';
@@ -16,11 +17,16 @@ export const createApp = () => {
   app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
   app.use(express.json({ limit: '10kb' }));
   app.use(requestIdMiddleware);
-  
+
   app.use(pinoHttp({
     logger,
     genReqId: (req) => req.requestId,
   }));
+
+  // Resolve tenant from X-Tenant-Slug header or subdomain on every request.
+  // Permissive: passes through if no slug found. Routes enforce tenant presence
+  // where needed via requireTenant() or authorize().
+  app.use(resolveTenant);
 
   app.use('/api', routes);
 
@@ -29,3 +35,4 @@ export const createApp = () => {
 
   return app;
 };
+

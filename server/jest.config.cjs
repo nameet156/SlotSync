@@ -4,13 +4,17 @@ const config = {
   testEnvironment: 'node',
   roots: ['<rootDir>/src'],
   testMatch: ['**/__tests__/**/*.test.ts'],
+  // When source uses NodeNext ESM imports (*.js extensions on .ts files),
+  // Jest CJS mode can't resolve them. Strip the .js suffix so Jest resolves
+  // the .ts file directly via ts-jest.
   moduleNameMapper: {
+    '^(\\.{1,2}/.*)\\.js$': '$1',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
   transform: {
     '^.+\\.ts$': ['ts-jest', {
-      // Override module to CommonJS for Jest compatibility
-      // Source code uses ESM (NodeNext) but Jest runs tests in CJS mode
+      // Override module to CommonJS for Jest compatibility.
+      // Source code uses ESM (NodeNext) but Jest runs tests in CJS mode.
       tsconfig: {
         module: 'CommonJS',
         moduleResolution: 'node',
