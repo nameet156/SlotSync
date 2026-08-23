@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-08-23
+
+### Added
+- Service model: name (unique per tenant), durationMinutes, price (integer cents), currency, color, soft-delete
+- StaffMember model: scheduling profile linking a Staff user to their qualified services
+- Availability model: embedded weekly schedule + date exceptions, IANA timezone (local time storage, not UTC)
+- ServiceRepository, StaffMemberRepository, AvailabilityRepository (all tenant-scoped by type signature)
+- ServiceService: name uniqueness enforcement, soft-delete (isActive=false) preserving booking history
+- StaffMemberService: validates userId has role=STAFF, validates serviceIds belong to tenant, creates default empty Availability on creation
+- AvailabilityService: Luxon timezone validation, overlapping slot detection, PUT-replaces-all upsert semantics
+- Service routes: GET|POST /api/services, GET|PATCH|DELETE /api/services/:id
+- Staff routes: GET|POST /api/staff, GET|PATCH|DELETE /api/staff/:id, GET|PUT /api/staff/:id/availability
+- ADR-004: Availability data model (embedded exceptions, local-timezone storage rationale, 1:1 cardinality)
+
+### Tests
+- service.test.ts: CRUD, duplicate name (409), tenant isolation (cross-tenant GET → 404 not 403), soft-delete
+- staffMember.test.ts: create, duplicate (409), wrong-role guard (400), cross-tenant serviceId (404), default availability
+- availability.test.ts: set schedule, idempotent upsert, overlap detection (400), invalid timezone (400), exceptions, GET
+
 ## [0.2.0] - 2026-08-19
 
 ### Added
