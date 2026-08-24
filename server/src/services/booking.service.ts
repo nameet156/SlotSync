@@ -8,6 +8,7 @@ import { computeAvailableSlots, SlotWindow } from '../lib/slotEngine.js';
 import { BOOKING_STATUS_TRANSITIONS, BookingStatus } from '../models/booking.model.js';
 import type { IBooking } from '../models/booking.model.js';
 import type { CreateBookingDTO, ListBookingsQuery, GetSlotsQuery } from '../schemas/booking.schema.js';
+import { notificationService } from './notification.service.js';
 
 export class BookingService {
   /**
@@ -119,6 +120,10 @@ export class BookingService {
       tenantId,
       slotEndUTC,
       ...(customerId ? { customerId } : {}),
+    }).then((booking) => {
+      // Fire-and-forget — email failure must never block the booking response
+      notificationService.sendBookingConfirmation(booking, service).catch(() => {});
+      return booking;
     });
   }
 
@@ -163,6 +168,14 @@ export class BookingService {
       newStatus,
       cancellationReason,
     );
+
+    // Fire cancellation email (fire-and-forget)
+    if (newStatus === BookingStatus.CANCELLED && updated) {
+      notificationService
+        .sendCancellationNotice(updated, cancellationReason)
+        .catch(() => {});
+    }
+
     return updated!;
   }
 }

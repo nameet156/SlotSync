@@ -14,7 +14,14 @@ const envSchema = z.object({
   JWT_REFRESH_EXPIRY: z.string().default('7d'),
   BCRYPT_ROUNDS: z.coerce.number().default(12),
   LOG_LEVEL: z.string().default('info'),
-  CORS_ORIGIN: z.string().default('http://localhost:5173')
+  CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  // Email — all optional. When absent, emails are logged to console (dev mode).
+  // In production set SMTP_HOST/PORT/USER/PASS for real delivery.
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().optional(),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  EMAIL_FROM: z.string().default('SlotSync <noreply@slotsync.app>'),
 }).superRefine((data, ctx) => {
   if (data.NODE_ENV !== 'test' && !data.REDIS_URL) {
     ctx.addIssue({

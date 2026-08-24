@@ -3,6 +3,8 @@ import { authenticate } from '../middleware/authenticate.js';
 import { authorize } from '../middleware/authorize.js';
 import { requireTenant } from '../middleware/resolveTenant.js';
 import { validate } from '../middleware/validate.js';
+import { rateLimiter } from '../middleware/rateLimiter.js';
+import { idempotency } from '../middleware/idempotency.js';
 import {
   createBookingSchema,
   updateBookingStatusSchema,
@@ -17,42 +19,56 @@ const router = Router();
 
 const adminRoles = [UserRole.TENANT_OWNER, UserRole.TENANT_ADMIN, UserRole.SUPER_ADMIN];
 
-// ─── Public endpoints (no auth — customers book without an account) ───────────
+// ─── Public endpoints ─────────────────────────────────────────────────────────
 
-// GET /api/slots — returns available time windows
-// requireTenant is still needed so we know which tenant's schedule to query
-router.get('/slots', requireTenant, validate(getSlotsQuerySchema), bookingController.getAvailableSlots);
+// GET /api/bookings/slots — 60 req/min per IP (generous, read-only)
+router.get(
+  '/slots',
+  requireTenant,
+  rateLimiter(60, 60, 'ip'),
+  validate(getSlotsQuerySchema),
+  bookingController.getAvailableSlots,
+);
 
-// POST /api/bookings — guest booking
-router.post('/', requireTenant, validate(createBookingSchema), bookingController.createBooking);
+// POST /api/bookings — 10 req/min per IP, idempotency key support
+// Idempotency: if X-Idempotency-Key is sent, duplicate requests replay the
+// cached response instead of creating a second booking.
+router.post(
+  '/',
+  requireTenant,
+  rateLimiter(10, 60, 'ip'),
+  idempotency(),
+  validate(createBookingSchema),
+  bookingController.createBooking,
+);
 
-// ─── Authenticated endpoints (staff management side) ─────────────────────────
+// ─── Authenticated management endpoints ──────────────────────────────────────
 
-// GET /api/bookings — list all bookings for this tenant (paginated)
 router.get(
   '/',
   authenticate,
   requireTenant,
+  rateLimiter(120, 60, 'user'),
   authorize(...adminRoles),
   validate(listBookingsQuerySchema),
   bookingController.listBookings,
 );
 
-// GET /api/bookings/:id
 router.get(
   '/:id',
   authenticate,
   requireTenant,
+  rateLimiter(120, 60, 'user'),
   authorize(...adminRoles),
   validate(bookingIdParamSchema),
   bookingController.getBooking,
 );
 
-// PATCH /api/bookings/:id/status — status state machine
 router.patch(
   '/:id/status',
   authenticate,
   requireTenant,
+  rateLimiter(30, 60, 'user'),
   authorize(...adminRoles),
   validate(updateBookingStatusSchema),
   bookingController.updateBookingStatus,

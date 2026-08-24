@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-08-24
+
+### Added
+- Rate limiting (ADR-006): fixed-window counter using Redis `INCR` to prevent brute force and slot-enumeration.
+  - Graceful degradation: passes through if Redis is unavailable.
+  - Limits: 5/min login, 10/min booking, 60/min slot queries.
+- Idempotency middleware: `X-Idempotency-Key` support for safe POST retries.
+  - Atomic `SET NX` locks to return 409 for concurrent identical requests.
+  - Caches and replays successful responses for duplicate keys.
+- Notifications (ADR-007): fire-and-forget email delivery.
+  - `nodemailer` transport abstraction (SMTP in production, Ethereal in dev, silent in tests).
+  - HTML email templates for booking confirmations and cancellations.
+  - Booking service triggers emails asynchronously (doesn't block API response).
+
+### Tests
+- `rateLimiter.test.ts`: tests limit enforcement, headers, and graceful degradation.
+- `idempotency.test.ts`: tests in-flight 409s, response replay, and pass-through.
+- 82/82 tests passing across 11 suites.
 ## [0.4.0] - 2026-08-24
 
 ### Added
