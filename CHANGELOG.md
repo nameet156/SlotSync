@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-08-24
+
+### Added
+- Booking model: unique compound index (tenantId, staffMemberId, slotStartUTC) — the DB-level concurrency guarantee
+- BookingStatus enum + transition map (pending→confirmed→completed|cancelled|no_show)
+- Slot computation engine (lib/slotEngine.ts): pure function, handles exceptions, DST, buffer time
+- BookingRepository: catches MongoDB 11000 → ConflictError (409) — no app-level locking
+- BookingService: schedule-window validation (TOCTOU-safe), status state machine enforcement
+- Public booking endpoints: GET /api/bookings/slots, POST /api/bookings (no auth required)
+- Authenticated endpoints: GET /api/bookings, GET /api/bookings/:id, PATCH /api/bookings/:id/status
+- ADR-005: Concurrency strategy (unique index vs Redis locks, optimistic locking, upsert)
+- React UI: multi-step booking flow (service → stylist → time → details → confirmation)
+  - Framer Motion animations: slide transitions, staggered card entrance, spring animations
+  - Glassmorphism cards, indigo/violet gradient, Inter font
+  - Animated checkmark confirmation screen
+  - Slot chip grid with staggered delay entrance
+  - Ghost/primary button variants with hover + tap spring feedback
+
+### Tests
+- slotEngine.test.ts: 9 pure unit tests (no DB) — slots, exclusions, exceptions, buffer
+- booking.test.ts: slot query, public create, double-booking (409), past slot, invalid time, list, state machine
+- **concurrency.test.ts: 10 parallel requests → exactly 1 success (201), 9 conflicts (409)**
+
+### Fixed
+- Removed TOCTOU slot validation race from createBooking — schedule-window check now uses empty existingBookings, DB unique index handles the conflict atomically
+
 ## [0.3.0] - 2026-08-23
 
 ### Added
