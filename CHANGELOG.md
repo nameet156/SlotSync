@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-08-24
+
+### Added
+- Comprehensive README with architecture diagrams, decision explanations, and production awareness section
+- Seed script (`npm run seed`) — creates Glamour Cuts demo tenant with 5 users, 6 services, 3 staff, availability schedules, and sample bookings
+- OpenAPI 3.0.3 specification with interactive Swagger UI at `/api-docs`
+- `.env.example` with all variables documented
+
 ## [0.5.0] - 2026-08-24
 
 ### Added
