@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
-import { env } from '../config/env';
-import { logger } from './logger';
+import { env } from '../config/env.js';
+import { logger } from './logger.js';
 
 export const connectDB = async () => {
   try {

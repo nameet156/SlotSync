@@ -2045,7 +2045,7 @@ export const swaggerSpec = {
   },
 };
 
-export function mountSwagger(app: Express.Application): void {
+export function mountSwagger(app: Express): void {
   app.use(
     '/api-docs',
     swaggerUi.serve,

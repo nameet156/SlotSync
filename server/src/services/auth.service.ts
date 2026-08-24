@@ -3,7 +3,6 @@ import { refreshTokenRepository } from '../repositories/refreshToken.repository.
 import { tenantRepository } from '../repositories/tenant.repository.js';
 import { signAccessToken, signRefreshToken, verifyRefreshToken, hashToken } from '../lib/jwt.js';
 import { UnauthorizedError, NotFoundError, ConflictError } from '../errors/index.js';
-import { UserRole } from '../types/roles.js';
 import type { IUser } from '../models/user.model.js';
 import type { RegisterDTO, LoginDTO } from '../schemas/auth.schema.js';
 

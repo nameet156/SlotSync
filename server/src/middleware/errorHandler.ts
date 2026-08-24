@@ -1,11 +1,11 @@
 import { Request, Response, NextFunction } from 'express';
-import { AppError, ValidationError, ConflictError } from '../errors';
+import { AppError, ValidationError, ConflictError } from '../errors/index.js';
 import { ZodError } from 'zod';
 import mongoose from 'mongoose';
-import { logger } from '../lib/logger';
-import { env } from '../config/env';
+import { logger } from '../lib/logger.js';
+import { env } from '../config/env.js';
 
-export const errorHandler = (err: any, req: Request, res: Response, next: NextFunction) => {
+export const errorHandler = (err: any, req: Request, res: Response, _next: NextFunction) => {
   let error = err;
 
   // Mongoose Validation Error

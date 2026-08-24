@@ -1,8 +1,8 @@
-import { env } from './config/env';
-import { logger } from './lib/logger';
-import { connectDB, disconnectDB } from './lib/db';
-import { connectRedis, disconnectRedis } from './lib/redis';
-import { createApp } from './app';
+import { env } from './config/env.js';
+import { logger } from './lib/logger.js';
+import { connectDB, disconnectDB } from './lib/db.js';
+import { connectRedis, disconnectRedis } from './lib/redis.js';
+import { createApp } from './app.js';
 
 const main = async () => {
   try {

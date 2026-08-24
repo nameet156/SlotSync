@@ -1,6 +1,6 @@
-import Redis from 'ioredis';
-import { env } from '../config/env';
-import { logger } from './logger';
+import { Redis } from 'ioredis';
+import { env } from '../config/env.js';
+import { logger } from './logger.js';
 
 export let redisClient: Redis | null = null;
 
@@ -15,7 +15,7 @@ export const connectRedis = async () => {
   });
 
   redisClient.on('connect', () => logger.info('Redis connected'));
-  redisClient.on('error', (err) => logger.error({ err }, 'Redis connection error'));
+  redisClient.on('error', (err: Error) => logger.error({ err }, 'Redis connection error'));
   redisClient.on('close', () => logger.warn('Redis connection closed'));
 
   try {

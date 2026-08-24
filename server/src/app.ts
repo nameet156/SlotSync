@@ -1,15 +1,15 @@
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
-import pinoHttp from 'pino-http';
-import { env } from './config/env';
-import { logger } from './lib/logger';
-import { requestIdMiddleware } from './middleware/requestId';
-import { resolveTenant } from './middleware/resolveTenant';
-import { errorHandler } from './middleware/errorHandler';
-import { notFoundMiddleware } from './middleware/notFound';
-import { mountSwagger } from './config/swagger';
-import routes from './routes';
+import { pinoHttp } from 'pino-http';
+import { env } from './config/env.js';
+import { logger } from './lib/logger.js';
+import { requestIdMiddleware } from './middleware/requestId.js';
+import { resolveTenant } from './middleware/resolveTenant.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { notFoundMiddleware } from './middleware/notFound.js';
+import { mountSwagger } from './config/swagger.js';
+import routes from './routes/index.js';
 
 export const createApp = () => {
   const app = express();
@@ -21,7 +21,7 @@ export const createApp = () => {
 
   app.use(pinoHttp({
     logger,
-    genReqId: (req) => req.requestId,
+    genReqId: (req: express.Request) => req.requestId,
   }));
 
   // Resolve tenant from X-Tenant-Slug header or subdomain on every request.
@@ -39,4 +39,3 @@ export const createApp = () => {
 
   return app;
 };
-

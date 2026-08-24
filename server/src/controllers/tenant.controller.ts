@@ -13,11 +13,11 @@ export const listTenants = asyncHandler(async (_req: Request, res: Response) => 
 });
 
 export const getTenant = asyncHandler(async (req: Request, res: Response) => {
-  const tenant = await tenantService.getBySlug(req.params.slug);
+  const tenant = await tenantService.getBySlug(req.params.slug as string);
   res.status(200).json({ status: 'success', data: { tenant } });
 });
 
 export const updateTenant = asyncHandler(async (req: Request, res: Response) => {
-  const tenant = await tenantService.update(req.params.slug, req.body);
+  const tenant = await tenantService.update(req.params.slug as string, req.body);
   res.status(200).json({ status: 'success', data: { tenant } });
 });

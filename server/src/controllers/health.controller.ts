@@ -1,10 +1,10 @@
 import { Request, Response } from 'express';
 import mongoose from 'mongoose';
-import { env } from '../config/env';
-import { redisClient } from '../lib/redis';
-import { asyncHandler } from '../utils/asyncHandler';
+import { env } from '../config/env.js';
+import { redisClient } from '../lib/redis.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
-export const getHealth = asyncHandler(async (req: Request, res: Response) => {
+export const getHealth = asyncHandler(async (_req: Request, res: Response) => {
   const response = {
     status: 'ok',
     timestamp: new Date().toISOString(),

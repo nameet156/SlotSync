@@ -12,7 +12,7 @@ export interface CreateRefreshTokenDTO {
 export class RefreshTokenRepository {
   async create(data: CreateRefreshTokenDTO): Promise<IRefreshToken> {
     // Parse the JWT_REFRESH_EXPIRY string (e.g. '7d') to milliseconds
-    const expiryMs = ms(env.JWT_REFRESH_EXPIRY as ms.StringValue);
+    const expiryMs = ms(env.JWT_REFRESH_EXPIRY as any);
     const expiresAt = new Date(Date.now() + expiryMs);
 
     return RefreshToken.create({

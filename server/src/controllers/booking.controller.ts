@@ -27,7 +27,7 @@ export const listBookings = asyncHandler(async (req: Request, res: Response) => 
 });
 
 export const getBooking = asyncHandler(async (req: Request, res: Response) => {
-  const booking = await bookingService.getBooking(requireTenantId(req), req.params.id);
+  const booking = await bookingService.getBooking(requireTenantId(req), req.params.id as string);
   res.status(200).json({ status: 'success', data: { booking } });
 });
 
@@ -35,7 +35,7 @@ export const updateBookingStatus = asyncHandler(async (req: Request, res: Respon
   const { status, cancellationReason } = req.body;
   const booking = await bookingService.transitionStatus(
     requireTenantId(req),
-    req.params.id,
+    req.params.id as string,
     status,
     cancellationReason,
   );

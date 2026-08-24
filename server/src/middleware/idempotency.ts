@@ -93,7 +93,7 @@ export function idempotency() {
             'EX',
             IDEMPOTENCY_TTL_SECONDS,
           )
-          .catch((err) =>
+          .catch((err: unknown) =>
             logger.warn({ err, idempotencyKey }, 'Failed to cache idempotency response'),
           );
         return originalJson(body);

@@ -21,16 +21,16 @@ export const listServices = asyncHandler(async (req: Request, res: Response) => 
 });
 
 export const getService = asyncHandler(async (req: Request, res: Response) => {
-  const service = await serviceService.getById(requireTenantId(req), req.params.id);
+  const service = await serviceService.getById(requireTenantId(req), req.params.id as string);
   res.status(200).json({ status: 'success', data: { service } });
 });
 
 export const updateService = asyncHandler(async (req: Request, res: Response) => {
-  const service = await serviceService.update(requireTenantId(req), req.params.id, req.body);
+  const service = await serviceService.update(requireTenantId(req), req.params.id as string, req.body);
   res.status(200).json({ status: 'success', data: { service } });
 });
 
 export const deactivateService = asyncHandler(async (req: Request, res: Response) => {
-  const service = await serviceService.deactivate(requireTenantId(req), req.params.id);
+  const service = await serviceService.deactivate(requireTenantId(req), req.params.id as string);
   res.status(200).json({ status: 'success', data: { service } });
 });

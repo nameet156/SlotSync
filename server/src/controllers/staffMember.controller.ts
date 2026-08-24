@@ -22,29 +22,29 @@ export const listStaffMembers = asyncHandler(async (req: Request, res: Response)
 });
 
 export const getStaffMember = asyncHandler(async (req: Request, res: Response) => {
-  const staffMember = await staffMemberService.getById(requireTenantId(req), req.params.id);
+  const staffMember = await staffMemberService.getById(requireTenantId(req), req.params.id as string);
   res.status(200).json({ status: 'success', data: { staffMember } });
 });
 
 export const updateStaffMember = asyncHandler(async (req: Request, res: Response) => {
-  const staffMember = await staffMemberService.update(requireTenantId(req), req.params.id, req.body);
+  const staffMember = await staffMemberService.update(requireTenantId(req), req.params.id as string, req.body);
   res.status(200).json({ status: 'success', data: { staffMember } });
 });
 
 export const deactivateStaffMember = asyncHandler(async (req: Request, res: Response) => {
-  const staffMember = await staffMemberService.deactivate(requireTenantId(req), req.params.id);
+  const staffMember = await staffMemberService.deactivate(requireTenantId(req), req.params.id as string);
   res.status(200).json({ status: 'success', data: { staffMember } });
 });
 
 export const getStaffAvailability = asyncHandler(async (req: Request, res: Response) => {
-  const availability = await availabilityService.getAvailability(requireTenantId(req), req.params.id);
+  const availability = await availabilityService.getAvailability(requireTenantId(req), req.params.id as string);
   res.status(200).json({ status: 'success', data: { availability } });
 });
 
 export const setStaffAvailability = asyncHandler(async (req: Request, res: Response) => {
   const availability = await availabilityService.setAvailability(
     requireTenantId(req),
-    req.params.id,
+    req.params.id as string,
     req.body,
   );
   res.status(200).json({ status: 'success', data: { availability } });
