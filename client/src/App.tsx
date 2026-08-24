@@ -22,6 +22,24 @@ const slideVariants = {
 
 const transition = { type: 'spring' as const, stiffness: 380, damping: 36 };
 
+// ─── Helper functions ─────────────────────────────────────────────────────────
+function getStaffName(member: StaffMember): string {
+  if (typeof member.userId === 'object' && member.userId?.firstName) {
+    return `${member.userId.firstName} ${member.userId.lastName}`.trim();
+  }
+  return 'Stylist';
+}
+
+function getStaffInitials(member: StaffMember, index: number): string {
+  if (typeof member.userId === 'object' && member.userId?.firstName) {
+    const f = member.userId.firstName[0] || '';
+    const l = member.userId.lastName?.[0] || '';
+    return `${f}${l}`.toUpperCase();
+  }
+  const fallback = ['SM', 'ST', 'SP', 'SR'];
+  return fallback[index % fallback.length];
+}
+
 // ─── Step components ──────────────────────────────────────────────────────────
 
 /** Step 1: pick a service */
@@ -31,7 +49,8 @@ function ServiceStep({
   services: Service[]; loading: boolean; selected: Service | null; onSelect: (s: Service) => void;
 }) {
   const iconMap: Record<string, string> = {
-    cut: '✂️', haircut: '✂️', style: '💇', color: '🎨', massage: '💆',
+    cut: '✂️', haircut: '✂️', style: '💇', color: '🎨', balayage: '✨',
+    massage: '💆', beard: '🧔', fade: '💈', conditioning: '💧',
     consultation: '📋', lesson: '📚', session: '🎯',
   };
   function icon(name: string) {
@@ -44,6 +63,11 @@ function ServiceStep({
       <SectionHeading sub="Select a service to continue">Choose your service</SectionHeading>
       {loading ? (
         <Skeleton rows={3} />
+      ) : services.length === 0 ? (
+        <div className="text-center py-12 text-slate-500 text-sm">
+          <span className="text-2xl mb-2 block">✂️</span>
+          No services available for this salon yet.
+        </div>
       ) : (
         <motion.div
           className="grid gap-3"
@@ -104,11 +128,12 @@ function StaffStep({
     (s) => !service || s.serviceIds.includes(service._id),
   );
 
-  const initials = (userId: string) =>
-    userId.slice(-2).toUpperCase();
-
-  const colors = ['from-indigo-500 to-violet-500', 'from-pink-500 to-rose-500',
-    'from-emerald-500 to-teal-500', 'from-amber-500 to-orange-500'];
+  const colors = [
+    'from-indigo-500 to-violet-500',
+    'from-pink-500 to-rose-500',
+    'from-emerald-500 to-teal-500',
+    'from-amber-500 to-orange-500',
+  ];
 
   return (
     <>
@@ -133,15 +158,15 @@ function StaffStep({
               <GlassCard onClick={() => onSelect(member)} selected={selected?._id === member._id}>
                 <div className="flex items-center gap-4">
                   <div className={`w-12 h-12 rounded-full bg-gradient-to-br ${colors[i % colors.length]} flex items-center justify-center text-white font-bold text-sm shrink-0`}>
-                    {initials(member.userId)}
+                    {getStaffInitials(member, i)}
                   </div>
                   <div className="min-w-0">
-                    <p className="font-semibold text-white text-sm">Staff member</p>
+                    <p className="font-semibold text-white text-sm">{getStaffName(member)}</p>
                     {member.bio && (
                       <p className="text-xs text-slate-400 mt-0.5 truncate">{member.bio}</p>
                     )}
                     <p className="text-xs text-slate-500 mt-1">
-                      {member.serviceIds.length} service{member.serviceIds.length !== 1 ? 's' : ''}
+                      {member.serviceIds.length} service{member.serviceIds.length !== 1 ? 's' : ''} offered
                     </p>
                   </div>
                   {selected?._id === member._id && (
@@ -309,8 +334,8 @@ function DetailsStep({
 }
 
 /** Step 5: success confirmation */
-function ConfirmationStep({ booking, service, slot }: {
-  booking: BookingResult; service: Service | null; slot: Slot | null;
+function ConfirmationStep({ booking, service, slot, staffMember }: {
+  booking: BookingResult; service: Service | null; slot: Slot | null; staffMember: StaffMember | null;
 }) {
   return (
     <div className="text-center py-4">
@@ -352,6 +377,12 @@ function ConfirmationStep({ booking, service, slot }: {
               <div className="flex justify-between">
                 <span className="text-slate-400 text-sm">Service</span>
                 <span className="text-white text-sm font-medium">{service.name}</span>
+              </div>
+            )}
+            {staffMember && (
+              <div className="flex justify-between">
+                <span className="text-slate-400 text-sm">Stylist</span>
+                <span className="text-white text-sm font-medium">{getStaffName(staffMember)}</span>
               </div>
             )}
             {slot && (
@@ -401,14 +432,26 @@ export default function App() {
   useEffect(() => {
     fetch(`${API}/services`, { headers: HEADERS })
       .then((r) => r.json())
-      .then((j) => setServices(j.data?.services ?? []))
-      .catch(() => {})
+      .then((j) => {
+        if (j.data?.services) {
+          setServices(j.data.services);
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to fetch services:', err);
+      })
       .finally(() => setServicesLoading(false));
 
     fetch(`${API}/staff`, { headers: HEADERS })
       .then((r) => r.json())
-      .then((j) => setStaff(j.data?.staffMembers ?? []))
-      .catch(() => {})
+      .then((j) => {
+        if (j.data?.staffMembers) {
+          setStaff(j.data.staffMembers);
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to fetch staff:', err);
+      })
       .finally(() => setStaffLoading(false));
   }, []);
 
@@ -571,6 +614,7 @@ export default function App() {
                 booking={booking}
                 service={selectedService}
                 slot={selectedSlot}
+                staffMember={selectedStaff}
               />
             )}
           </motion.div>

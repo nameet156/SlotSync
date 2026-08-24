@@ -3,7 +3,7 @@ import type { CreateStaffMemberDTO, UpdateStaffMemberDTO } from '../schemas/staf
 
 export class StaffMemberRepository {
   async findById(tenantId: string, id: string): Promise<IStaffMember | null> {
-    return StaffMember.findOne({ _id: id, tenantId });
+    return StaffMember.findOne({ _id: id, tenantId }).populate('userId', 'firstName lastName email');
   }
 
   async findByUserId(tenantId: string, userId: string): Promise<IStaffMember | null> {
@@ -17,7 +17,7 @@ export class StaffMemberRepository {
     const query: Record<string, unknown> = { tenantId };
     if (filter.isActive !== undefined) query.isActive = filter.isActive;
     if (filter.serviceId) query.serviceIds = filter.serviceId;
-    return StaffMember.find(query).sort({ createdAt: 1 });
+    return StaffMember.find(query).populate('userId', 'firstName lastName email').sort({ createdAt: 1 });
   }
 
   /** Used by booking engine: find all staff who can perform a given service */

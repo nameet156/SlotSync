@@ -13,30 +13,24 @@ import * as serviceController from '../controllers/service.controller.js';
 
 const router = Router();
 
-// All service routes require a resolved tenant
-router.use(authenticate, requireTenant);
-
-const allRoles = [
-  UserRole.TENANT_OWNER,
-  UserRole.TENANT_ADMIN,
-  UserRole.STAFF,
-  UserRole.CUSTOMER,
-  UserRole.SUPER_ADMIN,
-];
 const adminRoles = [UserRole.TENANT_OWNER, UserRole.TENANT_ADMIN, UserRole.SUPER_ADMIN];
 const ownerRoles = [UserRole.TENANT_OWNER, UserRole.SUPER_ADMIN];
 
-router.get('/', authorize(...allRoles), serviceController.listServices);
+// Public catalogue routes (scoped to tenant)
+router.get('/', requireTenant, serviceController.listServices);
 
 router.get(
   '/:id',
+  requireTenant,
   validate(serviceIdParamSchema),
-  authorize(...allRoles),
   serviceController.getService,
 );
 
+// Authenticated management routes
 router.post(
   '/',
+  authenticate,
+  requireTenant,
   authorize(...adminRoles),
   validate(createServiceSchema),
   serviceController.createService,
@@ -44,6 +38,8 @@ router.post(
 
 router.patch(
   '/:id',
+  authenticate,
+  requireTenant,
   authorize(...adminRoles),
   validate(updateServiceSchema),
   serviceController.updateService,
@@ -52,8 +48,10 @@ router.patch(
 // Soft-delete: TenantOwner only (destructive)
 router.delete(
   '/:id',
-  validate(serviceIdParamSchema),
+  authenticate,
+  requireTenant,
   authorize(...ownerRoles),
+  validate(serviceIdParamSchema),
   serviceController.deactivateService,
 );
 

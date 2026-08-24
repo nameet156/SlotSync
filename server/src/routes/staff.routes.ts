@@ -14,29 +14,31 @@ import * as staffController from '../controllers/staffMember.controller.js';
 
 const router = Router();
 
-router.use(authenticate, requireTenant);
-
-const allRoles = [
-  UserRole.TENANT_OWNER,
-  UserRole.TENANT_ADMIN,
-  UserRole.STAFF,
-  UserRole.CUSTOMER,
-  UserRole.SUPER_ADMIN,
-];
 const adminRoles = [UserRole.TENANT_OWNER, UserRole.TENANT_ADMIN, UserRole.SUPER_ADMIN];
 const ownerRoles = [UserRole.TENANT_OWNER, UserRole.SUPER_ADMIN];
 
-router.get('/', authorize(...allRoles), staffController.listStaffMembers);
+// Public staff discovery routes (scoped to tenant)
+router.get('/', requireTenant, staffController.listStaffMembers);
 
 router.get(
   '/:id',
+  requireTenant,
   validate(staffIdParamSchema),
-  authorize(...allRoles),
   staffController.getStaffMember,
 );
 
+router.get(
+  '/:id/availability',
+  requireTenant,
+  validate(staffIdParamSchema),
+  staffController.getStaffAvailability,
+);
+
+// Authenticated management routes
 router.post(
   '/',
+  authenticate,
+  requireTenant,
   authorize(...adminRoles),
   validate(createStaffMemberSchema),
   staffController.createStaffMember,
@@ -44,6 +46,8 @@ router.post(
 
 router.patch(
   '/:id',
+  authenticate,
+  requireTenant,
   authorize(...adminRoles),
   validate(updateStaffMemberSchema),
   staffController.updateStaffMember,
@@ -51,21 +55,17 @@ router.patch(
 
 router.delete(
   '/:id',
-  validate(staffIdParamSchema),
+  authenticate,
+  requireTenant,
   authorize(...ownerRoles),
-  staffController.deactivateStaffMember,
-);
-
-// Availability sub-resource
-router.get(
-  '/:id/availability',
   validate(staffIdParamSchema),
-  authorize(...allRoles),
-  staffController.getStaffAvailability,
+  staffController.deactivateStaffMember,
 );
 
 router.put(
   '/:id/availability',
+  authenticate,
+  requireTenant,
   authorize(...adminRoles),
   validate(setAvailabilitySchema),
   staffController.setStaffAvailability,

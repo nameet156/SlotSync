@@ -9,9 +9,16 @@ export interface Service {
   color?: string;
 }
 
+export interface UserProfile {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+}
+
 export interface StaffMember {
   _id: string;
-  userId: string;
+  userId: string | UserProfile;
   serviceIds: string[];
   bio?: string;
 }
