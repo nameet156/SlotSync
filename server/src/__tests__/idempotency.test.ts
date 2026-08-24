@@ -79,20 +79,18 @@ describe('idempotency middleware', () => {
   it('proceeds and intercepts res.json on first request (successful SET NX)', async () => {
     const middleware = idempotency();
     const next = jest.fn();
-    const { res, body } = mockRes();
+    const mock = mockRes();
 
     const req = mockReq({ headers: { 'x-idempotency-key': 'test-123' } });
-    await middleware(req, res, next);
+    await middleware(req, mock.res, next);
 
     expect(next).toHaveBeenCalled();
 
     // Now simulate the controller sending a response
-    res.json({ success: true });
+    mock.res.json({ success: true });
 
     // The original json should be called (which sets body in our mock context)
-    // We check `body` rather than `expect(res.json)` because the middleware
-    // reassigned res.json to a new function (not a mock).
-    expect(body).toEqual({ success: true });
+    expect(mock.body).toEqual({ success: true });
   });
 
   it('returns 409 if key exists and is in-flight', async () => {
