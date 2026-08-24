@@ -29,6 +29,16 @@ export const createApp = () => {
   // where needed via requireTenant() or authorize().
   app.use(resolveTenant);
 
+  // Favicon handler to prevent 404 noise in browser logs
+  app.get('/favicon.ico', (_req, res) => {
+    res.status(204).end();
+  });
+
+  // Root redirect to Swagger documentation
+  app.get('/', (_req, res) => {
+    res.redirect('/api-docs');
+  });
+
   // Swagger UI — interactive API documentation at /api-docs
   mountSwagger(app);
 
