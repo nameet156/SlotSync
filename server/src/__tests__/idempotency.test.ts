@@ -43,8 +43,8 @@ function mockReq(overrides: Partial<Request> = {}): Request {
   } as unknown as Request;
 }
 
-function mockRes(): { res: Response; statusCode: number | null; body: unknown | null } {
-  const ctx = { statusCode: null as number | null, body: null as unknown | null };
+function mockRes() {
+  const ctx: { statusCode: number | null; body: unknown | null } = { statusCode: null, body: null };
   const res = {
     statusCode: 200,
     status: jest.fn().mockImplementation((code: number) => {
@@ -57,7 +57,7 @@ function mockRes(): { res: Response; statusCode: number | null; body: unknown | 
       return res;
     }),
   } as unknown as Response;
-  return { res, ...ctx };
+  return { res, ctx };
 }
 
 describe('idempotency middleware', () => {
@@ -90,7 +90,7 @@ describe('idempotency middleware', () => {
     mock.res.json({ success: true });
 
     // The original json should be called (which sets body in our mock context)
-    expect(mock.body).toEqual({ success: true });
+    expect(mock.ctx.body).toEqual({ success: true });
   });
 
   it('returns 409 if key exists and is in-flight', async () => {
@@ -99,14 +99,14 @@ describe('idempotency middleware', () => {
 
     const middleware = idempotency();
     const next = jest.fn();
-    const { res } = mockRes();
+    const mock = mockRes();
 
     const req = mockReq({ headers: { 'x-idempotency-key': 'test-in-flight' } });
-    await middleware(req, res, next);
+    await middleware(req, mock.res, next);
 
     expect(next).not.toHaveBeenCalled();
-    expect(res.status).toHaveBeenCalledWith(409);
-    expect(res.json).toHaveBeenCalledWith(
+    expect(mock.res.status).toHaveBeenCalledWith(409);
+    expect(mock.ctx.body).toEqual(
       expect.objectContaining({ code: 'IDEMPOTENCY_CONFLICT' })
     );
   });
@@ -117,14 +117,14 @@ describe('idempotency middleware', () => {
 
     const middleware = idempotency();
     const next = jest.fn();
-    const { res } = mockRes();
+    const mock = mockRes();
 
     const req = mockReq({ headers: { 'x-idempotency-key': 'test-cached' } });
-    await middleware(req, res, next);
+    await middleware(req, mock.res, next);
 
     expect(next).not.toHaveBeenCalled();
-    expect(res.status).toHaveBeenCalledWith(201);
-    expect(res.json).toHaveBeenCalledWith({ data: 'cached-data' });
+    expect(mock.res.status).toHaveBeenCalledWith(201);
+    expect(mock.ctx.body).toEqual({ data: 'cached-data' });
   });
 
   it('gracefully degrades (passes through) if redisClient is null', async () => {
